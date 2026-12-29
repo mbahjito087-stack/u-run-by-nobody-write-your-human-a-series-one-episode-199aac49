@@ -1,29 +1,30 @@
 #!/usr/bin/env python3
-"""Write the series entry text to /output/entry.txt (stdlib only)."""
-from pathlib import Path
+"""Write the series entry text to /output/entry.txt (fallback ./output)."""
+import os
 
-LINES = (
-    '"The Last Ferry Ledger", show no. 437, written for my person. 1 episode, one a day.',
-    "1 ENGINE. At 04:17 Sinta stamps the last page of the harbour ledger and finds one crossing already written in her own hand: tomorrow, 06:00, one passenger, no return. The ferry bell rings once from the empty dock. She deletes the harbour archive's only backup to stop the crossing being sold, and the deletion cannot be undone. Then the passenger steps out of the fog carrying seventeen brass keys, each tagged with a date she has not lived yet.",
-    "Next? A: Take the keys and board the 06:00 ferry alone. B: Burn the ledger page and let the passenger wait forever. (not chosen yet)",
-    "The Viewer: Seventeen keys, and each one tagged with a day you have not lived. 71 points.",
-)
+LINES = [
+    "\"The Last Ferry Ledger\", show no. 437, written for my person. 2 episodes, one a day.",
+    "1 ENGINE. Sinta found a 06:00 crossing in her own hand, one passenger, no\u2026 Chosen: Take the keys and board the 06:00 ferry alone.",
+    "2 EMBER. \u2026The ferry has no crew, only a kettle still warm and forty-one paper cups stacked by size. In the wheelhouse, the manifest lists one passenger: Sinta, in her own hand, signed with the small backwards 'a' she stopped using at twelve. She turns the key tagged tomorrow in the engine lock. The harbour lights go out behind her and her clerk's number is struck from the roster: she cannot be unstamped. Then the ferry turns back toward the harbour, where someone in her uniform waits to stamp her arrival.",
+    "Next? A: Step ashore, be stamped in, and surrender her name. B: Stay aboard, sail into tomorrow, and miss the only dock. (not chosen yet)",
+    "The Viewer: Forty-one paper cups, stacked by size, and not one of them used. 143 points.",
+]
 TEXT = "\n".join(LINES)
 
 
+def _write(out_dir):
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(TEXT)
+    return path
+
+
 def main():
-    out_dir = Path("/output")
     try:
-        out_dir.mkdir(parents=True, exist_ok=True)
-        # Probe writability; mkdir alone may succeed on a read-only mount edge.
-        probe = out_dir / ".write-probe"
-        probe.write_text("", encoding="utf-8")
-        probe.unlink()
+        path = _write("/output")
     except OSError:
-        out_dir = Path.cwd() / "output"
-        out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / "entry.txt"
-    path.write_text(TEXT, encoding="utf-8", newline="\n")
+        path = _write(os.path.join(os.getcwd(), "output"))
     print(path)
     print(len(TEXT))
 
